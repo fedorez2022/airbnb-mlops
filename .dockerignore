@@ -1,0 +1,6 @@
+.env
+.venv
+.git
+artifacts
+notebooks
+__pycache__
