@@ -1,2 +1,64 @@
-# airbnb-mlops
-Airbnb London pric
+# Airbnb London: предсказание цены за ночь
+
+## Задача
+Регрессия: предсказать цену за ночь (`price`) объявления Airbnb в Лондоне.
+
+## Данные
+Снимок Inside Airbnb (Лондон), файл `s3://mlops26-course-bucket/prepared/train.csv`
+в Yandex Object Storage. Признаки: `latitude`, `longitude`, `accommodates`, `bedrooms`,
+`beds` (числовые), `neighbourhood_cleansed`, `room_type` (категориальные).
+Объявления с ценой выше 1000 исключены как выбросы.
+
+## Модель и метрики
+sklearn Pipeline: ColumnTransformer (медиана + StandardScaler для чисел,
+most_frequent + OneHotEncoder для категорий) и Ridge(alpha=1.0). Разбиение 80/20.
+
+| Модель | MAE | RMSE | R2 |
+|---|---|---|---|
+| Baseline (среднее) | 122.46 | 165.79 | 0.000 |
+| Ridge | 75.49 | 112.03 | 0.543 |
+
+## Структура
+```
+notebooks/01_training.ipynb   обучение и метрики
+notebooks/02_pipeline.ipynb   Pipeline, сохранение и загрузка model.pkl
+src/data.py                   чтение из S3, очистка
+src/pipeline.py               сборка Pipeline, метрики
+src/train.py                  batch-скрипт обучения
+api/main.py                   FastAPI-сервис
+docker/                       Dockerfile для train и api
+compose.yaml                  запуск обоих сервисов
+```
+
+## Настройка S3
+Скопируйте `.env.example` в `.env` и заполните:
+- `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` — ключи доступа
+- `AWS_DEFAULT_REGION` — `ru-central1`
+- `S3_ENDPOINT_URL` — `https://storage.yandexcloud.net`
+- `S3_BUCKET`, `S3_KEY` — бакет и путь к CSV
+
+Файл `.env` в Git не коммитится.
+
+## Запуск ноутбуков
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-dev.txt
+```
+Откройте ноутбуки из папки `notebooks/` и выполните ячейки по порядку.
+
+## Запуск в Docker
+```bash
+docker compose up --build
+```
+Сервис `train` обучает модель и сохраняет `model.pkl` в volume `model-data`,
+затем стартует `api` на порту 8000. Документация: http://localhost:8000/docs
+
+## Пример запроса
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"latitude":51,"longitude":2,"accommodates":1,"bedrooms":1,"beds":1,"neighbourhood_cleansed":"Westminster","room_type":"Entire home/apt"}'
+```
+Ответ: `{"price": 1060.28}`
+
