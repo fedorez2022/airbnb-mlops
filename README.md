@@ -1,2 +1,2 @@
 # airbnb-mlops
-Course project
+Airbnb London pric
