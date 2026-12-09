@@ -4,7 +4,7 @@
 Регрессия: предсказать цену за ночь (`price`) объявления Airbnb в Лондоне.
 
 ## Данные
-Снимок Inside Airbnb (Лондон), файл `s3://mlops26-course-bucket/prepared/train.csv`
+Снимок Inside Airbnb (Лондон), файл `s3://mlops26-course-bucket/prepared/listings.csv`
 в Yandex Object Storage. Признаки: `latitude`, `longitude`, `accommodates`, `bedrooms`,
 `beds` (числовые), `neighbourhood_cleansed`, `room_type` (категориальные).
 Объявления с ценой выше 1000 исключены как выбросы.
