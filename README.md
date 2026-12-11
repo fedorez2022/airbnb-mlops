@@ -22,6 +22,7 @@ most_frequent + OneHotEncoder для категорий) и Ridge(alpha=1.0). Р
 ```
 notebooks/01_training.ipynb   обучение и метрики
 notebooks/02_pipeline.ipynb   Pipeline, сохранение и загрузка model.pkl
+notebooks/03_mlflow.ipynb     эксперименты MLflow
 src/data.py                   чтение из S3, очистка
 src/pipeline.py               сборка Pipeline, метрики
 src/train.py                  batch-скрипт обучения
@@ -42,7 +43,7 @@ compose.yaml                  запуск обоих сервисов
 ## Запуск ноутбуков
 ```bash
 python -m venv .venv
-.venv\Scripts\activate      
+.venv\Scripts\activate
 pip install -r requirements-dev.txt
 ```
 Откройте ноутбуки из папки `notebooks/` и выполните ячейки по порядку.
@@ -62,3 +63,18 @@ curl -X POST http://localhost:8000/predict \
 ```
 Ответ: `{"price": 388.3}`
 
+## Эксперименты (MLflow)
+Ноутбук `notebooks/03_mlflow.ipynb` обучает Pipeline с разными параметрами
+(Ridge с alpha 0.1, 1, 10, 100 и RandomForest), логирует гиперпараметры, метрики
+на test и сам Pipeline как артефакт в локальную папку `mlruns/`.
+Сравнение выводится через `mlflow.search_runs()`.
+
+| Запуск | MAE | RMSE | R2 |
+|---|---|---|---|
+| Ridge с alpha 0.1 | 75.531 | 112.009 | 0.543 |
+| Ridge с alpha 1 | 75.486 | 112.030 | 0.543 |
+| Ridge с alpha 10 | 75.308 | 112.225 | 0.542 |
+| Ridge с alpha 100 | 74.956 | 112.852 | 0.536 |
+| Random forest | 60.014 | 92.356 | 0.690 |
+
+UI (необязательно): `mlflow ui --backend-store-uri mlruns`, затем http://localhost:5000
