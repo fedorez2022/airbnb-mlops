@@ -27,10 +27,13 @@ tests/                        pytest-тесты данных, Pipeline и API
 src/data.py                   чтение из S3, очистка
 src/pipeline.py               сборка Pipeline, метрики
 src/train.py                  batch-скрипт обучения
+src/make_predictions.py       подготовка CSV с предсказаниями
+data/                         CSV с предсказаниями
 api/main.py                   FastAPI-сервис
 docker/                       Dockerfile для train и api
 compose.yaml                  запуск обоих сервисов
 pytest.ini                    настройки pytest
+app.py                        Streamlit-приложение
 ```
 
 ## Настройка S3
@@ -95,3 +98,19 @@ GitHub Actions (`.github/workflows/tests.yml`) при каждом push и pull_
 git add .
 git commit -m "Add GitHub Actions workflow for pytest"
 git push -u origin feature/ci
+
+## Streamlit: анализ предсказаний
+Подготовка CSV (нужен `.env` и обученная модель):
+```bash
+python -m src.train
+python -m src.make_predictions
+```
+Скрипт сохраняет `data/predictions_base.csv` (половина test) и `data/predictions_new.csv`
+(вторая половина, только объявления от 3 гостей: имитация сдвига данных).
+Готовые CSV уже лежат в репозитории, поэтому приложение можно запустить сразу:
+```bash
+streamlit run app.py
+```
+Приложение показывает число объектов, статистики и MAE, гистограмму и boxplot
+предсказаний, среднюю цену по типу жилья и сравнение выборок (сдвиг среднего, KS-тест).
+Можно загрузить свои CSV с колонкой `prediction`.
