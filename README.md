@@ -95,9 +95,7 @@ boto3 подменяется mock-объектом, API проверяется �
 ## CI
 GitHub Actions (`.github/workflows/tests.yml`) при каждом push и pull_request
 устанавливает Python 3.11 и зависимости и запускает pytest. Результаты на вкладке Actions.
-git add .
-git commit -m "Add GitHub Actions workflow for pytest"
-git push -u origin feature/ci
+
 
 ## Streamlit: анализ предсказаний
 Подготовка CSV (нужен `.env` и обученная модель):
