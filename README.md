@@ -23,12 +23,14 @@ most_frequent + OneHotEncoder для категорий) и Ridge(alpha=1.0). Р
 notebooks/01_training.ipynb   обучение и метрики
 notebooks/02_pipeline.ipynb   Pipeline, сохранение и загрузка model.pkl
 notebooks/03_mlflow.ipynb     эксперименты MLflow
+tests/                        pytest-тесты данных, Pipeline и API
 src/data.py                   чтение из S3, очистка
 src/pipeline.py               сборка Pipeline, метрики
 src/train.py                  batch-скрипт обучения
 api/main.py                   FastAPI-сервис
 docker/                       Dockerfile для train и api
 compose.yaml                  запуск обоих сервисов
+pytest.ini                    настройки pytest
 ```
 
 ## Настройка S3
@@ -78,3 +80,11 @@ curl -X POST http://localhost:8000/predict \
 | Random forest | 60.014 | 92.356 | 0.690 |
 
 UI (необязательно): `mlflow ui --backend-store-uri mlruns`, затем http://localhost:5000
+
+## Тесты
+```bash
+pip install -r requirements-dev.txt
+pytest -v
+```
+Тесты не требуют S3, Docker и полного обучения: данные синтетические (`tests/conftest.py`),
+boto3 подменяется mock-объектом, API проверяется через FastAPI TestClient.
