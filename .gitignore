@@ -9,6 +9,7 @@ artifacts/*
 !artifacts/.gitkeep
 *.pkl
 *.csv
+!data/*.csv
 mlruns/
 .vscode/
 .idea/
